@@ -16,7 +16,7 @@ interface AppDao {
     @Query("SELECT * FROM mood_checks WHERE date >= :startDate ORDER BY date ASC")
     fun getMoodChecksFromDate(startDate: String): Flow<List<MoodCheck>>
 
-    @Query("SELECT * FROM mood_checks WHERE date = :date LIMIT 1")
+    @Query("SELECT * FROM mood_checks WHERE date = :date ORDER BY id DESC LIMIT 1")
     suspend fun getMoodCheckByDate(date: String): MoodCheck?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -25,16 +25,22 @@ interface AppDao {
     @Query("DELETE FROM mood_checks WHERE id = :id")
     suspend fun deleteMoodCheck(id: Int)
 
+    @Query("DELETE FROM mood_checks")
+    suspend fun deleteAllMoodChecks()
+
 
     // --- Breath Sessions ---
     @Query("SELECT * FROM breath_sessions ORDER BY date DESC")
     fun getAllBreathSessions(): Flow<List<BreathSession>>
 
-    @Query("SELECT * FROM breath_sessions WHERE date = :date LIMIT 1")
+    @Query("SELECT * FROM breath_sessions WHERE date = :date ORDER BY isCompleted DESC, id DESC LIMIT 1")
     suspend fun getBreathSessionByDate(date: String): BreathSession?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBreathSession(session: BreathSession)
+
+    @Query("DELETE FROM breath_sessions")
+    suspend fun deleteAllBreathSessions()
 
 
     // --- Dad Actions ---
@@ -72,4 +78,7 @@ interface AppDao {
 
     @Query("SELECT * FROM daily_dad_modes ORDER BY date DESC")
     fun getAllDailyDadModes(): Flow<List<DailyDadMode>>
+
+    @Query("DELETE FROM daily_dad_modes")
+    suspend fun deleteAllDailyDadModes()
 }
