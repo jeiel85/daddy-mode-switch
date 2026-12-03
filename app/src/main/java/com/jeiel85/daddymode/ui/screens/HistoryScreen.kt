@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jeiel85.daddymode.data.model.MoodCheck
 import com.jeiel85.daddymode.data.model.BreathSession
 import com.jeiel85.daddymode.data.model.DailyDadMode
+import com.jeiel85.daddymode.data.model.RecordMerge
 import com.jeiel85.daddymode.ui.viewmodel.DadModeViewModel
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -46,11 +47,12 @@ fun HistoryScreen(viewModel: DadModeViewModel) {
     // Consolidate tables grouped by date
     val combinedLogs = remember(allMoodChecks, allBreathSessions, allDailyDadModes) {
         val map = mutableMapOf<String, DayLog>()
-        for (m in allMoodChecks) {
-            map[m.date] = (map[m.date] ?: DayLog(m.date)).copy(moodCheck = m)
+        // 같은 날짜에 행이 여러 개 남아 있을 수 있어(예전 버전 데이터) 날짜마다 대표 행을 고른다.
+        for (date in allMoodChecks.map { it.date }.distinct()) {
+            map[date] = (map[date] ?: DayLog(date)).copy(moodCheck = RecordMerge.pickMoodCheck(allMoodChecks, date))
         }
-        for (b in allBreathSessions) {
-            map[b.date] = (map[b.date] ?: DayLog(b.date)).copy(breathSession = b)
+        for (date in allBreathSessions.map { it.date }.distinct()) {
+            map[date] = (map[date] ?: DayLog(date)).copy(breathSession = RecordMerge.pickBreathSession(allBreathSessions, date))
         }
         for (d in allDailyDadModes) {
             map[d.date] = (map[d.date] ?: DayLog(d.date)).copy(dailyDadMode = d)

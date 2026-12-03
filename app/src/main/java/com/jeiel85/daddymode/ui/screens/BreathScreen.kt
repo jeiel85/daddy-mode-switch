@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,12 +47,13 @@ fun BreathScreen(
         inhaleTypeSeconds + holdTypeSeconds + exhaleTypeSeconds
     }
 
-    var isRunning by remember { mutableStateOf(true) }
-    var elapsedSeconds by remember { mutableIntStateOf(0) }
-    var showExitDialog by remember { mutableStateOf(false) }
+    var isRunning by rememberSaveable { mutableStateOf(true) }
+    var elapsedSeconds by rememberSaveable { mutableIntStateOf(0) }
+    var showExitDialog by rememberSaveable { mutableStateOf(false) }
 
     // Tick tracker (updates every 50ms for ultra-smooth animations)
-    var elapsedMs by remember { mutableLongStateOf(0L) }
+    // rememberSaveable: 화면 회전 등으로 액티비티가 다시 만들어져도 진행 시간을 이어 간다.
+    var elapsedMs by rememberSaveable { mutableLongStateOf(0L) }
 
     LaunchedEffect(isRunning) {
         if (isRunning) {

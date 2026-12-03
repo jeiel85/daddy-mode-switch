@@ -5,6 +5,7 @@ import com.jeiel85.daddymode.data.model.MoodCheck
 import com.jeiel85.daddymode.data.model.BreathSession
 import com.jeiel85.daddymode.data.model.DadAction
 import com.jeiel85.daddymode.data.model.DailyDadMode
+import com.jeiel85.daddymode.data.model.RecordMerge
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.Dispatchers
@@ -26,16 +27,27 @@ class AppRepository(private val appDao: AppDao) {
         appDao.getMoodCheckByDate(date)
     }
 
-    suspend fun insertMoodCheck(moodCheck: MoodCheck) = withContext(Dispatchers.IO) {
-        appDao.insertMoodCheck(moodCheck)
+    /** 같은 날짜의 기존 기분 점검이 있으면 그 행을 갱신한다(하루 한 건). */
+    suspend fun saveMoodCheckForDate(moodCheck: MoodCheck) = withContext(Dispatchers.IO) {
+        val existing = appDao.getMoodCheckByDate(moodCheck.date)
+        appDao.insertMoodCheck(RecordMerge.mergeMoodCheck(existing, moodCheck))
     }
 
     suspend fun deleteMoodCheck(id: Int) = withContext(Dispatchers.IO) {
         appDao.deleteMoodCheck(id)
     }
 
-    suspend fun insertBreathSession(session: BreathSession) = withContext(Dispatchers.IO) {
-        appDao.insertBreathSession(session)
+    /** 같은 날짜의 기존 호흡 기록이 있으면 그 행을 갱신한다. 완료 기록은 미완료로 덮지 않는다. */
+    suspend fun saveBreathSessionForDate(session: BreathSession) = withContext(Dispatchers.IO) {
+        val existing = appDao.getBreathSessionByDate(session.date)
+        appDao.insertBreathSession(RecordMerge.mergeBreathSession(existing, session))
+    }
+
+    /** 기분 점검·호흡·오늘의 문장/행동 기록을 모두 지운다. */
+    suspend fun deleteAllRecords() = withContext(Dispatchers.IO) {
+        appDao.deleteAllMoodChecks()
+        appDao.deleteAllBreathSessions()
+        appDao.deleteAllDailyDadModes()
     }
 
     suspend fun getBreathSessionByDate(date: String): BreathSession? = withContext(Dispatchers.IO) {

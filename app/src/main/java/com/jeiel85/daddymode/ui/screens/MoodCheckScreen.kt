@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,10 +30,10 @@ fun MoodCheckScreen(
     onBack: () -> Unit,
     onMoodSaved: () -> Unit
 ) {
-    var stressScore by remember { mutableIntStateOf(3) }
-    var bodyState by remember { mutableStateOf("괜찮음") }
-    var mindState by remember { mutableStateOf("평온") }
-    var memo by remember { mutableStateOf("") }
+    var stressScore by rememberSaveable { mutableIntStateOf(3) }
+    var bodyState by rememberSaveable { mutableStateOf("괜찮음") }
+    var mindState by rememberSaveable { mutableStateOf("평온") }
+    var memo by rememberSaveable { mutableStateOf("") }
 
     val bodyStates = listOf("괜찮음", "피곤함", "지침", "예민함")
     val mindStates = listOf("평온", "답답함", "화남", "걱정", "무기력")

@@ -10,13 +10,13 @@ import com.jeiel85.daddymode.data.model.MoodCheck
 import com.jeiel85.daddymode.data.model.BreathSession
 import com.jeiel85.daddymode.data.model.DadAction
 import com.jeiel85.daddymode.data.model.DailyDadMode
+import com.jeiel85.daddymode.data.model.RecordMerge
 import com.jeiel85.daddymode.data.repository.AppRepository
 import com.jeiel85.daddymode.notification.CommuteNotificationHelper
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -50,12 +50,12 @@ class DadModeViewModel(
 
     // Observe today's MoodCheck
     val todayMoodCheck: StateFlow<MoodCheck?> = todayDateString.flatMapLatest { date ->
-        repository.allMoodChecks.map { list -> list.find { it.date == date } }
+        repository.allMoodChecks.map { list -> RecordMerge.pickMoodCheck(list, date) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     // Observe today's BreathSession
     val todayBreathSession: StateFlow<BreathSession?> = todayDateString.flatMapLatest { date ->
-        repository.allBreathSessions.map { list -> list.find { it.date == date } }
+        repository.allBreathSessions.map { list -> RecordMerge.pickBreathSession(list, date) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     // Observe today's DailyDadMode configuration
@@ -184,13 +184,13 @@ class DadModeViewModel(
     fun saveMoodCheck(stressScore: Int, bodyState: String, mindState: String, memo: String) {
         viewModelScope.launch {
             val mood = MoodCheck(
-                date = todayDateString.value,
+                date = getCurrentDateString(),
                 stressScore = stressScore,
                 bodyState = bodyState,
                 mindState = mindState,
                 memo = memo
             )
-            repository.insertMoodCheck(mood)
+            repository.saveMoodCheckForDate(mood)
         }
     }
 
@@ -199,12 +199,12 @@ class DadModeViewModel(
     fun saveBreathSession(isCompleted: Boolean) {
         viewModelScope.launch {
             val session = BreathSession(
-                date = todayDateString.value,
+                date = getCurrentDateString(),
                 durationSeconds = _breathDurationMinutes.value * 60,
                 pattern = "${_inhaleSeconds.value}-${_holdSeconds.value}-${_exhaleSeconds.value}",
                 isCompleted = isCompleted
             )
-            repository.insertBreathSession(session)
+            repository.saveBreathSessionForDate(session)
         }
     }
 
@@ -232,7 +232,8 @@ class DadModeViewModel(
     // --- Daily Dad Mode functions (Linking chosen sentence & Action) ---
     fun saveTodayPhraseAndAction(phrase: String, actionId: Int) {
         viewModelScope.launch {
-            val existing = repository.getDailyDadModeByDateSync(todayDateString.value)
+            val today = getCurrentDateString()
+            val existing = repository.getDailyDadModeByDateSync(today)
             if (existing != null) {
                 val updated = existing.copy(
                     selectedPhrase = phrase,
@@ -241,7 +242,7 @@ class DadModeViewModel(
                 repository.updateDailyDadMode(updated)
             } else {
                 val newMode = DailyDadMode(
-                    date = todayDateString.value,
+                    date = today,
                     selectedPhrase = phrase,
                     selectedActionId = actionId,
                     isActionDone = false
@@ -253,15 +254,15 @@ class DadModeViewModel(
 
     fun markTodayActionAsDone(isDone: Boolean) {
         viewModelScope.launch {
-            val existing = repository.getDailyDadModeByDateSync(todayDateString.value)
-            Calendar.getInstance()
+            val today = getCurrentDateString()
+            val existing = repository.getDailyDadModeByDateSync(today)
             if (existing != null) {
                 val updated = existing.copy(isActionDone = isDone)
                 repository.updateDailyDadMode(updated)
             } else {
                 // If they perform action without configuring phrase/action first, handle gracefully
                 val newMode = DailyDadMode(
-                    date = todayDateString.value,
+                    date = today,
                     selectedPhrase = "따뜻한 눈빛으로 바라보기",
                     selectedActionId = 1, // assume first default item
                     isActionDone = isDone
@@ -275,11 +276,8 @@ class DadModeViewModel(
     // --- Reset All Data ---
     fun resetAllData() {
         viewModelScope.launch {
-            // Delete mood checks
-            val moods = repository.allMoodChecks.first()
-            for (m in moods) {
-                repository.deleteMoodCheck(m.id)
-            }
+            // Delete every record table (mood checks, breath sessions, daily phrase/action)
+            repository.deleteAllRecords()
 
             // Restore preferences to defaults
             sharedPrefs.edit().clear().apply()
