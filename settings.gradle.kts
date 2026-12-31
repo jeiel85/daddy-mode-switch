@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "DaddyModeSwitch"
+rootProject.name = "Daddy Mode"
 
 include(":app")

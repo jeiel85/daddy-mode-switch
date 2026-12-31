@@ -1,6 +1,16 @@
 <ko-KR>
-아빠모드 첫 출시입니다. 퇴근 전 기분 점검, 3분 호흡, 가족에게 건넬 따뜻한 첫마디, 오늘의 작은 가족 행동까지 한 흐름으로 이어 집에 들어가기 전 마음을 정리하도록 도와줍니다. 모든 기록은 기기 안에만 안전하게 저장됩니다.
+앱을 새로 만들었습니다.
+- 퇴근하면 회사 알림을 맡아 두고 출근할 때 알려 줍니다
+- 회사 방만 맡기고, 급한 말은 바로 받습니다
+- 휴대폰 내려놓기와 저녁에 휴대폰 본 시간
+- 퇴근길에 챙길 것
+- 1.0에서 적은 기록은 '더보기'에서 볼 수 있습니다
 </ko-KR>
 <en-US>
-The first release of Daddy Mode. Check your mood after work, do a short 3-minute breathing routine, pick a warm first phrase for your family, and record one small family action — all in one flow to help you reset before you walk through the door. Everything stays private on your device.
+Rebuilt from the ground up.
+- Holds work notifications after hours and tells you how many are waiting in the morning
+- Hold only chosen chat rooms, let urgent words through
+- Put the phone down, and see family-time screen use
+- A short list for the way home
+- Your 1.0 notes are still readable under More
 </en-US>
