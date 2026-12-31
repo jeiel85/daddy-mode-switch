@@ -1,0 +1,11 @@
+Daddy Mode holds work notifications after hours and tells you how many are waiting when work starts again.
+
+- Pick your work hours and work apps. It switches on by itself when work ends.
+- For apps you also use with family, hold only the rooms or people you name.
+- Calls, alarms, words you choose and a third message within five minutes still get through.
+- Leaving early, working late or on holiday: one tap, and it returns to your schedule on time.
+- Put the phone down for 15 minutes to 2 hours.
+- See how often and how long you looked at your phone during family time.
+- A short list for the way home.
+
+Notification access is used only to hold notifications and to count screen time in family hours. Held notifications stay on your phone and are deleted after 7 days. The app has no internet permission. The app is in Korean.

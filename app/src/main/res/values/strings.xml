@@ -1,3 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">아빠모드</string>
+    <string name="listener_label">아빠모드 회사 알림 맡기</string>
+    <string name="widget_label">아빠모드</string>
+    <string name="widget_description">켜져 있는지와 맡은 알림 수, 켜고 끄는 단추</string>
+    <string name="widget_button">켜기</string>
 </resources>
