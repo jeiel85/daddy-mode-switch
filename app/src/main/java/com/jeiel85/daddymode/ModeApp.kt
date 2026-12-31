@@ -85,13 +85,13 @@ class ModeApp : Application() {
     }
 
     /** 다른 앱이 띄운 알림. 맡았으면 true. */
-    suspend fun receive(notice: Notice, at: Long, now: Long = System.currentTimeMillis()): Boolean = takeLock.withLock {
+    suspend fun receive(notice: Notice, at: Long, now: Long = System.currentTimeMillis(), again: Boolean = false): Boolean = takeLock.withLock {
         val current = settings.settings.value
         // 시스템이 만든 묶음 머리글처럼 보여 줄 것이 없는 알림은 적지 않는다.
         if (!current.ready || (notice.title.isEmpty() && notice.text.isEmpty())) return@withLock false
-        val held = repository.take(notice, at, current.rules, current.schedule.isOn(now), current.isResting(now)) ?: return@withLock false
+        repository.take(notice, at, current.rules, current.schedule.isOn(now), current.isResting(now), again) ?: return@withLock false
         ModeWidget.update(this, repository.snapshot(), current, now)
-        held.id > 0
+        true
     }
 
     /** 맡은 알림을 울리지 않게 막아야 하는 때. */

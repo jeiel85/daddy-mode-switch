@@ -18,13 +18,16 @@ class ModeRepository(private val db: AppDatabase) {
 
     suspend fun snapshot(): House = db.withTransaction { House(dao.held(), dao.looks(), dao.rests(), dao.errands(), dao.old()) }
 
-    /** 맡을 알림이면 적어 두고 돌려준다. 통과시킬 알림이면 null이고 아무것도 남기지 않는다. */
-    suspend fun take(notice: Notice, at: Long, rules: Rules, on: Boolean, resting: Boolean): Held? = db.withTransaction {
-        val before = dao.heldSince(notice.app, notice.title, at - Judge.REPEAT_WITHIN)
+    /**
+     * 맡을 알림이면 적어 두고 돌려준다. 통과시킬 알림이면 null이고 아무것도 남기지 않는다.
+     * [again]은 이미 적어 둔 알림이 똑같이 다시 뜬 것이다. 맡을지는 지금 규칙으로 다시 정하되 두 번 적지 않는다.
+     */
+    suspend fun take(notice: Notice, at: Long, rules: Rules, on: Boolean, resting: Boolean, again: Boolean = false): Held? = db.withTransaction {
+        val before = dao.heldSince(notice.app, notice.title, at - Judge.REPEAT_WITHIN) - if (again) 1 else 0
         val reason = Judge.judge(notice, rules, on, resting, before) ?: return@withTransaction null
         val room = notice.room.takeIf { it.isNotBlank() && it != notice.title }
         val held = Held(app = notice.app, title = notice.title, text = listOfNotNull(room?.let { "[$it]" }, notice.text).joinToString(" "), at = at, reason = reason)
-        held.copy(id = dao.insert(held))
+        if (again) held else held.copy(id = dao.insert(held))
     }
 
     suspend fun see(id: Long) = dao.see(id)

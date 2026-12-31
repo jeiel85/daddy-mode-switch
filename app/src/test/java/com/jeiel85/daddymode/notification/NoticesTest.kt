@@ -88,6 +88,17 @@ class NoticesTest {
     }
 
     @Test
+    fun aRepostIsJudgedAgainButWrittenOnce() {
+        fun again(clock: String) = runBlocking { app.receive(Notice("work", "김 부장", "자료"), t(clock), t(clock), again = true) }
+        sync("19:00")
+        repeat(2) { assertTrue(receive(Notice("work", "김 부장", "자료"), "19:00")) }
+        assertTrue(again("19:01"))
+        assertEquals(2, house().held.size)
+        app.settings.update { it.copy(override = Override(false, t("21:00"))) }
+        assertFalse("꺼 두었으면 다시 뜬 것도 통과한다", again("19:02"))
+    }
+
+    @Test
     fun overtimeEndsByItself() {
         sync("18:30")
         app.settings.update { it.copy(override = Override(false, t("20:00"))) }

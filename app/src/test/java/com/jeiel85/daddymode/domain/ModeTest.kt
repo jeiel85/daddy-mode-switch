@@ -55,6 +55,8 @@ class ModeTest {
         assertEquals(t("2026-12-17", "21:00"), off.nextChange(t("2026-12-17", "19:00")))
         // 휴가: 이틀 켜 두면 다음 월요일 출근에야 꺼진다.
         assertEquals(t("2026-12-21", "09:00"), Schedule(office, Override(true, t("2026-12-19", "00:00"))).nextChange(t("2026-12-17", "10:00")))
+        // 3주 휴가라도 끝난 뒤의 첫 출근을 찾는다. 2027-01-09는 토요일이다.
+        assertEquals(t("2027-01-11", "09:00"), Schedule(office, Override(true, t("2027-01-09", "00:00"))).nextChange(t("2026-12-17", "10:00")))
     }
 
     @Test

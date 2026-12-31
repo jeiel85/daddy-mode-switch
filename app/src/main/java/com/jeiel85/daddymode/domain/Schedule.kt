@@ -23,7 +23,9 @@ class Schedule(private val hours: WorkHours, private val override: Override? = n
     /** 켜짐과 꺼짐이 다음에 바뀌는 때. 회사 가는 날이 없으면 null. */
     fun nextChange(now: Long): Long? {
         val on = isOn(now)
-        return (shifts(now).flatMap { listOf(it.first, it.last + 1) } + listOfNotNull(override?.until)).filter { it > now }.sorted().firstOrNull { isOn(it) != on }
+        // 긴 휴가가 끝난 뒤의 출근까지 보려면 끝나는 날 둘레의 근무도 봐야 한다.
+        val near = shifts(now) + override?.until?.let(::shifts).orEmpty()
+        return (near.flatMap { listOf(it.first, it.last + 1) } + listOfNotNull(override?.until)).filter { it > now }.sorted().firstOrNull { isOn(it) != on }
     }
 
     /** 다음 출근. 회사에 있는 동안은 그다음 출근이다. */

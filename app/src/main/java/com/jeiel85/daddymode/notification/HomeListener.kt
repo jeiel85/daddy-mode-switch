@@ -143,10 +143,9 @@ class HomeListener : NotificationListenerService() {
             if ((heldGroups[group] ?: 0) > now - RECENT) { if (children(group) == 0) cancelNotification(sbn.key); return true }
             if (children(group) > 0) return false
         }
-        // 맡은 알림을 앱이 똑같이 다시 띄우면 치우기만 한다.
+        // 맡은 알림을 앱이 똑같이 다시 띄우면 두 번 적지 않는다. 그사이 모드나 규칙이 바뀌었을 수 있어 맡을지는 다시 정한다.
         val same = listOf(sbn.key, sbn.notification.`when`, notice.title, notice.text)
-        if (same == lastHeld[sbn.key]) { cancelNotification(sbn.key); return true }
-        if (!app.receive(notice, sbn.postTime)) return false
+        if (!app.receive(notice, sbn.postTime, again = same == lastHeld[sbn.key])) return false
         lastHeld[sbn.key] = same
         sbn.notification.contentIntent?.let { opens[sbn.packageName] = it }
         heldGroups[group] = System.currentTimeMillis()
